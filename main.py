@@ -31,6 +31,16 @@ def validate(line: str) -> None:
     for ch in line:
         if ord(ch) < 0x20 or ord(ch) == 0x7F:
             raise ValueError("entry must not contain control characters")
+    # Plain ASCII only: smart quotes or dashes could render differently
+    # for the judge than they read here, and this line needs neither.
+    if not line.isascii():
+        raise ValueError("entry must be plain ASCII")
+    # One natural utterance: a single sentence, closed with a period,
+    # naming the dish up front and the trick after "because".
+    if not line.endswith(".") or line.count(".") != 1:
+        raise ValueError("entry must be exactly one sentence ending in '.'")
+    if " because " not in line:
+        raise ValueError("entry must name the dish, then the trick after 'because'")
     # Raises UnicodeEncodeError if the line is not encodable as UTF-8.
     line.encode("utf-8")
 
